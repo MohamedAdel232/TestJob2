@@ -1,0 +1,33 @@
+version: "3.9"
+services:
+  hub:
+    image: selenium/hub:4.34.0
+    ports:
+      - "4444:4444" # Grid UI & WebDriver endpoint
+
+  chrome:
+    image: selenium/node-chrome:4.34.0
+    shm_size: '2g'
+    depends_on: [ hub ]
+    environment:
+      - SE_EVENT_BUS_HOST=hub
+      - SE_EVENT_BUS_PUBLISH_PORT=4442
+      - SE_EVENT_BUS_SUBSCRIBE_PORT=4443
+      - SE_NODE_OVERRIDE_MAX_SESSION=true
+      - SE_NODE_MAX_SESSION=4
+
+  firefox:
+    image: selenium/node-firefox:4.34.0
+    shm_size: '2g'
+    depends_on: [ hub ]
+    environment:
+      - SE_EVENT_BUS_HOST=hub
+      - SE_EVENT_BUS_PUBLISH_PORT=4442
+      - SE_EVENT_BUS_SUBSCRIBE_PORT=4443
+      - SE_NODE_OVERRIDE_MAX_SESSION=true
+      - SE_NODE_MAX_SESSION=4
+
+  runnerName:
+    image: muhamed232/jobtest
+    depends_on:
+      - chrome
